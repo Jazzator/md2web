@@ -1,0 +1,14 @@
+{
+  "devDependencies": {
+    "markdown-it-mathjax3": "^4.3.2",
+    "vitepress": "^1.6.4",
+    "vitepress-sidebar": "^1.41.0"
+  },
+"scripts": {
+  "predev": "node preprocess.js",
+  "dev": "vitepress dev",
+  "prebuild": "node preprocess.js",
+  "build": "vitepress build",
+  "preview": "vitepress preview"
+  }
+}

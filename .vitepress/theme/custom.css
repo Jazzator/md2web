@@ -1,0 +1,45 @@
+@counter-style decimal-paren {
+  system: extends decimal;
+  suffix: ") ";
+}
+
+@counter-style alpha-paren-ru {
+  system: cyclic;
+  symbols: "а" "б" "в" "г" "д" "е" "ж" "з" "и" "к" "л" "м" "н" "о" "п" "р" "с" "т" "у" "ф" "х" "ц" "ч" "ш" "щ" "э" "ю" "я";
+  suffix: ") ";
+}
+
+@counter-style roman-paren {
+  system: extends lower-roman;
+  suffix: ") ";
+}
+
+.vp-doc ol > li {
+  list-style-type: decimal-paren;
+}
+
+.vp-doc ol > li > ol > li {
+  list-style-type: alpha-paren-ru;
+}
+
+.vp-doc ol > li > ol > li > ol > li {
+  list-style-type: roman-paren;
+}
+
+@counter-style dash-bullet {
+  system: cyclic;
+  symbols: "–";
+  suffix: " ";
+}
+
+.vp-doc ul > li {
+  list-style-type: dash-bullet;
+}
+
+.vp-doc ul > li > ul > li {
+  list-style-type: dash-bullet;
+}
+
+.vp-doc ul > li > ul > li > ul > li {
+  list-style-type: dash-bullet;
+}
