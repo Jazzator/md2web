@@ -43,3 +43,31 @@
 .vp-doc ul > li > ul > li > ul > li {
   list-style-type: dash-bullet;
 }
+
+.vp-doc img[height],
+.vp-doc img[width] {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* Убираем ограничение max-width для всех картинок */
+.vp-doc img {
+  max-width: none !important;
+}
+
+/* Иконки с явной высотой — не растягиваем по ширине */
+.vp-doc img[height]:not([width]) {
+  width: auto !important;
+}
+
+/* Иконки с inline-стилем (height/width) — принудительно инлайн */
+.vp-doc img[style] {
+  display: inline-block !important;
+  vertical-align: middle !important;
+}
+
+/* Если VitePress оборачивает иконку в <p>, разблочиваем и его */
+.vp-doc p:has(> img[style]) {
+  display: inline !important;
+  margin: 0 !important;
+}

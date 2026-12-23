@@ -1,6 +1,20 @@
 const fs = require('fs');
 const path = require('path');
 
+// Преобразует единицы (mm, cm, px, %) в пиксели для HTML
+function toPx(value, scale = 1) {
+  if (!value) return null;
+  const num = parseFloat(value);
+  if (isNaN(num)) return null;
+  let px;
+  if (value.includes('mm')) px = num * 3.7795;
+  else if (value.includes('cm')) px = num * 37.795;
+  else if (value.includes('px')) px = num;
+  else if (value.includes('pt')) px = num * 1.333;
+  else px = num;
+  return Math.round(px * scale);
+}
+
 const SRC_DIR = path.join(__dirname, 'md_help');
 const OUT_DIR = path.join(__dirname, 'md_help_web');
 
@@ -66,10 +80,46 @@ for (const mdFile of mdFiles) {
     }
   }
 
-  // ПРОХОД 3: заменяем картинки с атрибутами на картинки с якорем
-  content = content.replace(/!\[([^\]]*)\]\(([^)]+)\)\{#fig:([a-zA-Z0-9_-]+)([^}]*)\}/g, (match, alt, src, id, attrs) => {
-    const num = fileRefs.fig[id];
-    return `<a id="fig-${id}"></a>\n\n![${alt}](${src})\n\n*Рисунок ${num} — ${alt}*`;
+  // ПРОХОД 3: Заменяем картинки с атрибутами {#fig:...} и/или {height=... width=...}
+  content = content.replace(/!\[([^\]]*)\]\(([^)]+)\)\{([^}]*)\}/g, (match, alt, src, attrs) => {
+    // Извлекаем id (если есть)
+    const idMatch = attrs.match(/#fig:([a-zA-Z0-9_-]+)/);
+    const id = idMatch ? idMatch[1] : null;
+
+    // Определяем, рисунок это или инлайн-иконка
+    const isFigure = !!id;
+    const scale = isFigure ? 1 : 1.5; // иконки (без #fig:) увеличиваем в 1,5 раза
+
+    // Извлекаем width и height
+    const widthMatch = attrs.match(/width=([^\s]+)/);
+    const heightMatch = attrs.match(/height=([^\s]+)/);
+    const widthPx = widthMatch ? toPx(widthMatch[1], scale) : null;
+    const heightPx = heightMatch ? toPx(heightMatch[1], scale) : null;
+
+    // Путь к картинке: добавляем ./ если это не абсолютный путь и не URL
+    const imgSrc = (src.startsWith('/') || src.startsWith('http') || src.startsWith('./'))
+      ? src
+      : `./${src}`;
+
+    // Экранируем кавычки в alt
+    const safeAlt = alt.replace(/"/g, '&quot;');
+
+    // Строим HTML-тег
+    // Строим HTML-тег (используем inline-стиль вместо атрибутов)
+    let style = 'vertical-align: middle;';
+    if (widthPx) style += ` width: ${widthPx}px;`;
+    if (heightPx) style += ` height: ${heightPx}px;`;
+
+    let html = `<img src="${imgSrc}" alt="${safeAlt}" style="${style}">`;
+
+    // Если есть #fig: — это полноценный рисунок с якорем и подписью
+    if (id) {
+      const num = fileRefs.fig[id];
+      return `<a id="fig-${id}"></a>\n\n${html}\n\n*Рисунок ${num} — ${alt}*`;
+    }
+
+    // Иначе — инлайн-иконка (без подписи и якоря)
+    return html;
   });
 
   // ПРОХОД 4: заменяем подписи к таблицам
